@@ -42,7 +42,7 @@ CID TrueType zeigen. Taucht `Type 3` auf, hat Chrome variable Schriften bekommen
 - **Wortlaut nicht ändern.** Rechtstexte werden zeichengenau übernommen. Erlaubt ist nur, Export-Müll zu entfernen
   (Null-Breite-Leerzeichen, Trennstriche am Zeilenende, alte Kopf- und Fußzeilen). Automatische Silbentrennung ist aus,
   damit die PDF-Textebene wortgleich bleibt.
-- Logo: `logos/logo-h-ohne-claim-farbe.png` (Styleguide §3: Briefe und Verträge, min. 25 mm; hier 52 mm). Nie abtippen.
+- Logo: `logos/logo-h-ohne-claim-farbe.svg` (Styleguide §3: Briefe und Verträge, min. 25 mm; hier 52 mm). Nie abtippen.
 - Farben und Schriften wie im Styleguide (§5, §9): Text Tinte auf Weiß, Metadaten Stein, eine dünne Linie in Markengrün
   unter dem Kopf. Keine Farbflächen, damit es auch im Schwarz-Weiß-Druck funktioniert.
 - Archivo erst ab 18 pt (Titel 30 pt, §-Überschrift 18 pt), Fließtext IBM Plex Sans 9,5–10,5 pt, Labels und Fußzeile IBM Plex Mono.

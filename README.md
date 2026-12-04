@@ -12,10 +12,11 @@ Oben in der Navigation blendet der Schalter „Änderungen zeigen“ alle Hinwei
 |---|---|
 | `index.html` | Der Styleguide (gebaut, eigenständig, Logos eingebettet) |
 | `styleguide-2026-11-entwurf.pdf` | Druckfassung (A4) |
-| `logos/` | Logo horizontal, vertikal, Cube – jeweils Farbe, Negativ, Weiß, Schwarz (PNG) |
+| `logos/` | Logo horizontal mit/ohne Claim, vertikal, Cube – jeweils Farbe, Negativ, Weiß, Schwarz (SVG und PNG) |
 | `src/template.html` | Quelle des Styleguides – **hier bearbeiten** |
 | `src/build.py` | Baut `index.html` (Logos einbetten, Kontrasttabelle berechnen, Hell/Dunkel-Palette erzeugen und prüfen; bricht ab, wenn eine Farbrolle unter den WCAG-Kontrast fällt) |
-| `src/extract_logos.py` | Schneidet die Logo-PNGs aus dem Original-PDF |
+| `src/logo_svgs.py` | Baut die Logo-SVGs (Signet aus `logos/cube-farbe.svg`, Wortmarke aus Montserrat, Proportionen nach dem alten Guide) |
+| `src/logo_pngs.mjs` | Rendert aus jeder `logos/*.svg` das PNG daneben |
 | `src/versionen.json` | Versionen mit Datum, Uhrzeit und Beschreibung (Quelle für Titel, Navigation, Fuß und Änderungsprotokoll) |
 | `src/test_build.py` | Tests für die Versionslogik |
 | `.githooks/pre-commit` | Prüft vor jedem Commit: Tests, Kontraste, Versionseintrag, `index.html` aktuell |
@@ -29,4 +30,11 @@ Oben in der Navigation blendet der Schalter „Änderungen zeigen“ alle Hinwei
 
 Einmalig pro Klon: `git config core.hooksPath .githooks`. Dann verweigert Git den Commit, wenn eine Änderung keine Version hat oder `index.html` nicht neu gebaut ist.
 
-Die Logo-PNGs sind aus dem PDF gerastert. Für den Druck die Vektor-Originale verwenden.
+Für den Druck die SVGs verwenden. Die PNGs entstehen aus den SVGs. Logos neu bauen:
+
+```bash
+uv run --with fonttools --with uharfbuzz python src/logo_svgs.py   # braucht Montserrat (Variable Font) in ~/Library/Fonts
+node src/logo_pngs.mjs
+```
+
+Die Wortmarke ist aus Montserrat Bold (Name) und Medium (Claim) nachgebaut; eine Vektor-Originaldatei gab es nicht. Die Cube-SVGs sind die Quelle des Signets und werden nicht generiert.

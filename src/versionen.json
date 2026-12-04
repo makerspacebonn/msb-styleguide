@@ -1,5 +1,11 @@
 [
   {
+    "version": "2026-12.1",
+    "zeit": "2026-12-04T18:21:58Z",
+    "was": "Logos als SVG: horizontal mit und ohne Claim, vertikal und Cube in allen vier Farbversionen; „ohne Claim“ jetzt in den Proportionen des alten Guides, PNGs aus den SVGs neu erzeugt",
+    "fingerabdruck": "d1007cd62458"
+  },
+  {
     "version": "2026-11.13",
     "zeit": "2026-11-26T03:04:01Z",
     "was": "Neues Maker-Element: Mitglieder-Fahne „Nur für Mitglieder“ für Termine nur für Mitglieder",
