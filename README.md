@@ -12,7 +12,7 @@ Oben in der Navigation blendet der Schalter „Änderungen zeigen“ alle Hinwei
 |---|---|
 | `index.html` | Der Styleguide (gebaut, eigenständig, Logos eingebettet) |
 | `styleguide-2026-11-entwurf.pdf` | Druckfassung (A4) |
-| `logos/` | Logo horizontal mit/ohne Claim, vertikal, Cube – jeweils Farbe, Negativ, Weiß, Schwarz (SVG und PNG) |
+| `logos/` | Logo horizontal mit/ohne Claim, vertikal, Linienlogo (Werbemittel), Cube – jeweils Farbe, Negativ, Weiß, Schwarz (SVG und PNG) |
 | `src/template.html` | Quelle des Styleguides – **hier bearbeiten** |
 | `src/build.py` | Baut `index.html` (Logos einbetten, Kontrasttabelle berechnen, Hell/Dunkel-Palette erzeugen und prüfen; bricht ab, wenn eine Farbrolle unter den WCAG-Kontrast fällt) |
 | `src/logo_svgs.py` | Baut die Logo-SVGs (Signet aus `logos/cube-farbe.svg`, Wortmarke aus Montserrat, Proportionen nach dem alten Guide) |
@@ -33,7 +33,7 @@ Einmalig pro Klon: `git config core.hooksPath .githooks`. Dann verweigert Git de
 Für den Druck die SVGs verwenden. Die PNGs entstehen aus den SVGs. Logos neu bauen:
 
 ```bash
-uv run --with fonttools --with uharfbuzz python src/logo_svgs.py   # braucht Montserrat (Variable Font) in ~/Library/Fonts
+uv run --with fonttools --with uharfbuzz --with picosvg python src/logo_svgs.py   # braucht Montserrat (Variable Font) in ~/Library/Fonts
 node src/logo_pngs.mjs
 ```
 

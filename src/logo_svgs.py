@@ -1,10 +1,10 @@
 """Baut die Logo-SVGs (horizontal mit/ohne Claim, vertikal; je Farbe, Negativ, Weiß, Schwarz) nach logos/.
 
 Signet: Geometrie aus logos/cube-farbe.svg (unverändert). Wortmarke: Montserrat Bold (Name) und Medium (Claim),
-als Outlines mit Kerning. Proportionen nach dem alten Styleguide V2026-02-15 (S. 9-12); Maße in Pixeln der
+als Outlines mit Kerning. Dazu das Linienlogo für Werbemittel (Cube und Name auf einer Zeile). Proportionen nach dem alten Styleguide V2026-02-15 (S. 9-12); Maße in Pixeln der
 früheren Logo-PNGs (horizontal 1044x318, vertikal 417x650), die diesem Guide entsprechen.
 
-Aufruf: uv run --with fonttools --with uharfbuzz python src/logo_svgs.py [Montserrat-VariableFont_wght.ttf]
+Aufruf: uv run --with fonttools --with uharfbuzz --with picosvg python src/logo_svgs.py [Montserrat-VariableFont_wght.ttf]
 Danach die PNGs neu rendern: node src/logo_pngs.mjs
 """
 import io
@@ -158,3 +158,40 @@ schreiben('logo-v', [CUBE_V, MAKERSPACE_V, BONN_V], [
 ], 'MakerSpace Bonn')
 
 print(f'Name {ns:.1f} px, Claim {cs:.1f} px, ohne Claim {os_:.1f} px, vertikal {vs:.1f} px -> {OUT}')
+
+# Linienlogo (Werbemittel, z. B. Kugelschreiber): Cube und Name auf einer Zeile.
+# Signet in mittlerer Strichstärke (zwischen normal und "fett für klein": Balken 110 statt 88 von 1000 Breite),
+# Höhe 1,2 x (Oberkante Versal bis Unterkante p), mittig zur Versalhöhe; Abstand Signet -> Name so weit wie zwischen „MakerSpace“ und „Bonn“; Laufweite +2 %.
+from picosvg.svg import SVG  # noqa: E402
+from picosvg.svg_pathops import union  # noqa: E402
+from picosvg.svg_types import SVGPath  # noqa: E402
+
+_kontur = 0.022 * SIGNET_VB[2] / 0.26458333  # Konturbreite in den lokalen Einheiten der Signet-Pfade
+_pico = SVG.fromstring(SIGNET.replace('fill="#5EB130"', f'fill="#5EB130" stroke="#5EB130" stroke-width="{_kontur:.4f}" '
+                                      'stroke-linejoin="miter" stroke-miterlimit="4"')).topicosvg()
+_teile = [SVGPath(d=e.get('d')) for e in _pico.svg_root.iter() if e.tag.endswith('path')]
+SIGNET_MITTEL = SVGPath.from_commands(union([t.as_cmd_seq() for t in _teile], ['nonzero'] * len(_teile)))
+_mb = SIGNET_MITTEL.bounding_box()
+
+GROESSE, LAUFWEITE = 100, 2
+versal = tinte('M', NAME_W, GROESSE, 0)[3]
+zeile = tinte('MakerSpace Bonn', NAME_W, GROESSE, LAUFWEITE)
+grundlinie = 200
+hoehe = 1.2 * (versal - zeile[1])
+breite = hoehe * _mb.w / _mb.h
+mitte_l = grundlinie - versal / 2
+s = hoehe / _mb.h
+CUBE_L = (0, mitte_l - hoehe / 2, breite, mitte_l + hoehe / 2)
+_w = lambda t: (lambda b: b[2] - b[0])(tinte(t, NAME_W, GROESSE, LAUFWEITE))
+wortabstand = _w('MakerSpace Bonn') - _w('MakerSpace') - _w('Bonn')  # Tinte e -> Tinte B
+links_l = breite + wortabstand
+NAME_L = (links_l, grundlinie - zeile[3], links_l + zeile[2] - zeile[0], grundlinie - zeile[1])
+name_l = pfad('MakerSpace Bonn', NAME_W, GROESSE, LAUFWEITE, NAME_L[0], NAME_L[1])
+x0, y0, x1, y1 = 0, min(CUBE_L[1], NAME_L[1]), NAME_L[2], max(CUBE_L[3], NAME_L[3])
+for f, (schrift, marke) in FARBEN.items():
+    (OUT / f'logo-linie-{f}.svg').write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.2f} {y0:.2f} {x1 - x0:.2f} {y1 - y0:.2f}" '
+        f'role="img" aria-label="MakerSpace Bonn">\n<style>.schrift{{fill:{schrift}}}.signet{{fill:{marke}}}</style>\n'
+        f'<path class="signet" transform="translate({-_mb.x * s:.3f},{CUBE_L[1] - _mb.y * s:.3f}) scale({s:.5f})" d="{SIGNET_MITTEL.d}"/>\n'
+        f'<path class="schrift" d="{name_l}"/>\n</svg>\n')
+print(f'Linienlogo {(x1 - x0) / (y1 - y0):.1f}:1, Abstand {wortabstand:.1f} (vorher {0.4 * versal:.1f})')
