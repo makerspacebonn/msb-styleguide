@@ -37,7 +37,7 @@ Vorlagen für Instagram-Posts im Format 1080×1350 px (4:5). 01–10 sind Event-
 ## Für Canva
 - `pdf/14-emo-satz.pdf`, `pdf/15-emo-streifen.pdf`, `pdf/17-emo-notiz.pdf`: in Canva hochladen, sie öffnen sich als bearbeitbares Design.
 - `overlays/`: Elemente, die Canva beim Import verliert (Lineal aus 09, Verlauf aus 14), als transparente PNGs.
-- Logo auf Social Media: Variante ohne Claim (`logos/logo-h-ohne-claim-*.png`), mindestens 54 px hoch.
+- Logo auf Social Media: Variante ohne Claim (`logos/makerspace-bonn-logo-h-ohne-claim-*.png`), mindestens 54 px hoch.
 
 ## Neu rendern
 `./render.sh` braucht Google Chrome und Internet (für die Google Fonts).

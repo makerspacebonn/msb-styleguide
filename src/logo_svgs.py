@@ -1,6 +1,6 @@
 """Baut die Logo-SVGs (horizontal mit/ohne Claim, vertikal; je Farbe, Negativ, Weiß, Schwarz) nach logos/.
 
-Signet: Geometrie aus logos/cube-farbe.svg (unverändert). Wortmarke: Montserrat Bold (Name) und Medium (Claim),
+Signet: Geometrie aus logos/makerspace-bonn-cube-farbe.svg (unverändert). Wortmarke: Montserrat Bold (Name) und Medium (Claim),
 als Outlines mit Kerning. Dazu das Linienlogo für Werbemittel (Cube und Name auf einer Zeile). Proportionen nach dem alten Styleguide V2026-02-15 (S. 9-12); Maße in Pixeln der
 früheren Logo-PNGs (horizontal 1044x318, vertikal 417x650), die diesem Guide entsprechen.
 
@@ -104,7 +104,7 @@ def blocksatz(text, wght, size, ls, box):
     return ' '.join(teile)
 
 
-SIGNET = (OUT / 'cube-farbe.svg').read_text()
+SIGNET = (OUT / 'makerspace-bonn-cube-farbe.svg').read_text()
 SIGNET_VB = [float(v) for v in re.search(r'viewBox="([^"]+)"', SIGNET).group(1).split()]
 SIGNET_G = re.sub(r' fill="#[0-9A-Fa-f]+"', '', re.search(r'<g transform=.*</g>\s*</g>', SIGNET, re.S).group(0))
 
@@ -121,7 +121,7 @@ def schreiben(name, boxen, teile, label):
     x0, y0 = min(b[0] for b in boxen), min(b[1] for b in boxen)
     x1, y1 = max(b[2] for b in boxen) + 1, max(b[3] for b in boxen) + 1
     for f, (schrift, marke) in FARBEN.items():
-        (OUT / f'{name}-{f}.svg').write_text(
+        (OUT / f'makerspace-bonn-{name}-{f}.svg').write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.2f} {y0:.2f} {x1 - x0:.2f} {y1 - y0:.2f}" '
             f'role="img" aria-label="{label}">\n<style>.schrift{{fill:{schrift}}}.signet{{fill:{marke}}}</style>\n'
             + '\n'.join([signet(*boxen[0])] + [f'<path class="schrift" d="{d}"/>' for d in teile]) + '\n</svg>\n')
@@ -189,7 +189,7 @@ NAME_L = (links_l, grundlinie - zeile[3], links_l + zeile[2] - zeile[0], grundli
 name_l = pfad('MakerSpace Bonn', NAME_W, GROESSE, LAUFWEITE, NAME_L[0], NAME_L[1])
 x0, y0, x1, y1 = 0, min(CUBE_L[1], NAME_L[1]), NAME_L[2], max(CUBE_L[3], NAME_L[3])
 for f, (schrift, marke) in FARBEN.items():
-    (OUT / f'logo-linie-{f}.svg').write_text(
+    (OUT / f'makerspace-bonn-logo-linie-{f}.svg').write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.2f} {y0:.2f} {x1 - x0:.2f} {y1 - y0:.2f}" '
         f'role="img" aria-label="MakerSpace Bonn">\n<style>.schrift{{fill:{schrift}}}.signet{{fill:{marke}}}</style>\n'
         f'<path class="signet" transform="translate({-_mb.x * s:.3f},{CUBE_L[1] - _mb.y * s:.3f}) scale({s:.5f})" d="{SIGNET_MITTEL.d}"/>\n'

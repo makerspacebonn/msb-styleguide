@@ -12,10 +12,10 @@ Oben in der Navigation blendet der Schalter „Änderungen zeigen“ alle Hinwei
 |---|---|
 | `index.html` | Der Styleguide (gebaut, eigenständig, Logos eingebettet) |
 | `styleguide-2026-11-entwurf.pdf` | Druckfassung (A4) |
-| `logos/` | Logo horizontal mit/ohne Claim, vertikal, Linienlogo (Werbemittel), Cube – jeweils Farbe, Negativ, Weiß, Schwarz (SVG und PNG) |
+| `logos/` | Logo horizontal mit/ohne Claim, vertikal, Linienlogo (Werbemittel), Cube – jeweils Farbe, Negativ, Weiß, Schwarz (SVG und PNG). Dateinamen beginnen mit `makerspace-bonn-`. `makerspace-bonn-logos.zip` enthält alle und wird von `src/build.py` erzeugt |
 | `src/template.html` | Quelle des Styleguides – **hier bearbeiten** |
 | `src/build.py` | Baut `index.html` (Logos einbetten, Kontrasttabelle berechnen, Hell/Dunkel-Palette erzeugen und prüfen; bricht ab, wenn eine Farbrolle unter den WCAG-Kontrast fällt) |
-| `src/logo_svgs.py` | Baut die Logo-SVGs (Signet aus `logos/cube-farbe.svg`, Wortmarke aus Montserrat, Proportionen nach dem alten Guide) |
+| `src/logo_svgs.py` | Baut die Logo-SVGs (Signet aus `logos/makerspace-bonn-cube-farbe.svg`, Wortmarke aus Montserrat, Proportionen nach dem alten Guide) |
 | `src/logo_pngs.mjs` | Rendert aus jeder `logos/*.svg` das PNG daneben |
 | `src/versionen.json` | Versionen mit Datum, Uhrzeit und Beschreibung (Quelle für Titel, Navigation, Fuß und Änderungsprotokoll) |
 | `src/test_build.py` | Tests für die Versionslogik |

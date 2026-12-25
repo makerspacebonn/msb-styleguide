@@ -12,11 +12,15 @@ import hashlib
 import json
 import pathlib
 import subprocess
+import zipfile
 from datetime import datetime, timezone
 from html import escape
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Downloads verlinken absolut auf die veröffentlichte Fassung, damit sie auch im PDF und in einer lokalen Kopie funktionieren.
+ONLINE = 'https://makerspacebonn.github.io/msb-styleguide/'
+REPO = 'https://github.com/makerspacebonn/msb-styleguide/tree/main/'
 
 
 def lum(h):
@@ -559,6 +563,43 @@ def vorschau_mint(i):
       </div>'''
 
 
+# ---- Logo-Downloads: eine Zeile pro Variante, eine Spalte pro Farbversion ----
+LOGO_VARIANTEN = (('logo-h', 'Horizontal mit Claim'), ('logo-h-ohne-claim', 'Horizontal ohne Claim'),
+                  ('logo-v', 'Vertikal'), ('logo-linie', 'Linienlogo'), ('cube', 'Bildmarke (Cube)'))
+LOGO_FARBEN = (('farbe', 'Farbe'), ('negativ', 'Negativ'), ('weiss', 'Weiß'), ('schwarz', 'Schwarz'))
+# Dateinamen tragen den Vereinsnamen, damit man heruntergeladene Logos im Download-Ordner wiederfindet.
+LOGO_PRAEFIX = 'makerspace-bonn-'
+LOGO_ZIP = f'logos/{LOGO_PRAEFIX}logos.zip'
+
+
+def logo_downloads(root=ROOT):
+    """Tabelle mit SVG- und PNG-Link je Variante und Farbversion. Bricht ab, wenn eine Datei fehlt."""
+    fehlt = [f'logos/{LOGO_PRAEFIX}{v}-{f}.{ext}' for v, _ in LOGO_VARIANTEN for f, _ in LOGO_FARBEN for ext in ('svg', 'png')
+             if not (root / 'logos' / f'{LOGO_PRAEFIX}{v}-{f}.{ext}').exists()]
+    if fehlt:
+        raise SystemExit(f'Logo-Dateien fehlen: {fehlt[:3]}')
+    kopf = ''.join(f'<th>{name}</th>' for _, name in LOGO_FARBEN)
+    rows = [f'<table class="t"><tr><th>Variante</th>{kopf}</tr>']
+    for v, name in LOGO_VARIANTEN:
+        zellen = ''.join(f'<td style="white-space:nowrap"><a href="{ONLINE}logos/{LOGO_PRAEFIX}{v}-{f}.svg" download>SVG</a> · '
+                         f'<a href="{ONLINE}logos/{LOGO_PRAEFIX}{v}-{f}.png" download>PNG</a></td>' for f, _ in LOGO_FARBEN)
+        rows.append(f'<tr><td>{name}</td>{zellen}</tr>')
+    return '\n'.join(rows + ['</table>'])
+
+
+def logo_zip(root=ROOT):
+    """Alle Logo-SVGs und -PNGs als ZIP, byte-gleich bei gleichem Inhalt (feste Zeit, unkomprimiert),
+    damit --pruefen erkennt, ob die ZIP zu den Logos passt."""
+    import io
+    puffer = io.BytesIO()
+    with zipfile.ZipFile(puffer, 'w', zipfile.ZIP_STORED) as z:
+        for datei in sorted([*root.glob('logos/*.svg'), *root.glob('logos/*.png')]):
+            info = zipfile.ZipInfo(f'{LOGO_PRAEFIX}logos/{datei.name}', date_time=(1980, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            z.writestr(info, datei.read_bytes())
+    return puffer.getvalue()
+
+
 # ---- Versionen: jede Änderung am Dokument bekommt Nummer und Zeit ----
 VERSIONEN = ROOT / 'src' / 'versionen.json'
 BERLIN = ZoneInfo('Europe/Berlin')
@@ -641,11 +682,12 @@ def render(versionen):
         'vorschau_raster': paar(vorschau_raster), 'vorschau_matte': paar(vorschau_matte),
         'vorschau_app': paar(vorschau_app, 'app-modus'), 'vorschau_formular': paar(vorschau_formular, 'fm-modus'), 'vorschau_mint': paar(vorschau_mint, 'kompakt'),
         'version': escape(aktuell['version']), 'stand': stand(aktuell), 'stand_datum': stand(aktuell).split(',')[0],
-        'protokoll': protokoll(versionen),
+        'protokoll': protokoll(versionen), 'logo_downloads': logo_downloads(),
+        'online': ONLINE, 'repo': REPO, 'logo_zip': ONLINE + LOGO_ZIP,
     }.items():
         html = html.replace('{{' + platzhalter + '}}', wert)
     for p in (ROOT / 'logos').glob('*.png'):
-        html = html.replace('{{' + p.stem + '}}', 'data:image/png;base64,' + base64.b64encode(p.read_bytes()).decode())
+        html = html.replace('{{' + p.stem.removeprefix(LOGO_PRAEFIX) + '}}', 'data:image/png;base64,' + base64.b64encode(p.read_bytes()).decode())
     missing = [line.strip() for line in html.splitlines() if '{{' in line]
     if missing:
         raise SystemExit(f'Unresolved placeholders: {missing[:3]}')
@@ -663,7 +705,7 @@ def main(argv=None):
         versionen = mit_version(versionen, args.version, datetime.now(timezone.utc), abdruck, versionen_im_commit())
         speichere_versionen(versionen)
         print(f'Version {versionen[0]["version"]} · {stand(versionen[0])}')
-    html = render(versionen)
+    html, zip_daten = render(versionen), logo_zip()
     ohne_version = versionen[0].get('fingerabdruck') != abdruck
     if args.pruefen:
         fehler = []
@@ -671,6 +713,8 @@ def main(argv=None):
             fehler.append('Änderung ohne Versionseintrag: python3 src/build.py --version "Was sich geändert hat"')
         if (ROOT / 'index.html').read_text() != html:
             fehler.append('index.html ist nicht aktuell: python3 src/build.py')
+        if not (ROOT / LOGO_ZIP).exists() or (ROOT / LOGO_ZIP).read_bytes() != zip_daten:
+            fehler.append(f'{LOGO_ZIP} ist nicht aktuell: python3 src/build.py')
         if fehler:
             raise SystemExit('\n'.join(fehler))
         print(f'ok: Version {versionen[0]["version"]}, index.html aktuell')
@@ -678,6 +722,9 @@ def main(argv=None):
     tmp = ROOT / 'index.html.tmp'
     tmp.write_text(html)
     tmp.replace(ROOT / 'index.html')
+    tmp = ROOT / (LOGO_ZIP + '.tmp')
+    tmp.write_bytes(zip_daten)
+    tmp.replace(ROOT / LOGO_ZIP)
     print(f'index.html written ({len(html) // 1024} KB) · Version {versionen[0]["version"]}')
     if ohne_version:
         print('Hinweis: Änderung noch ohne Versionseintrag. Vor dem Commit: python3 src/build.py --version "Was sich geändert hat"')

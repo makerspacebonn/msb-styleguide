@@ -85,5 +85,41 @@ class Fingerabdruck(unittest.TestCase):
             self.assertNotEqual(build.fingerabdruck(root), vorher)
 
 
+class LogoDownloads(unittest.TestCase):
+    def test_verlinkt_svg_und_png_jeder_variante_absolut(self):
+        html = build.logo_downloads()
+        for v, _ in build.LOGO_VARIANTEN:
+            for f, _ in build.LOGO_FARBEN:
+                for ext in ('svg', 'png'):
+                    self.assertIn(f'href="{build.ONLINE}logos/makerspace-bonn-{v}-{f}.{ext}"', html)
+
+    def test_bricht_ab_wenn_eine_datei_fehlt(self):
+        import pathlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / 'logos').mkdir()
+            with self.assertRaises(SystemExit):
+                build.logo_downloads(pathlib.Path(d))
+
+
+class LogoZip(unittest.TestCase):
+    def test_enthaelt_alle_logos_und_ist_reproduzierbar(self):
+        import io
+        import pathlib
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / 'logos').mkdir()
+            (root / 'logos' / 'makerspace-bonn-cube-farbe.svg').write_text('<svg/>')
+            (root / 'logos' / 'makerspace-bonn-cube-farbe.png').write_bytes(b'png')
+            (root / 'logos' / 'makerspace-bonn-logos.zip').write_bytes(b'alt')
+            daten = build.logo_zip(root)
+            self.assertEqual(build.logo_zip(root), daten)
+            namen = zipfile.ZipFile(io.BytesIO(daten)).namelist()
+            self.assertEqual(namen, ['makerspace-bonn-logos/makerspace-bonn-cube-farbe.png',
+                                     'makerspace-bonn-logos/makerspace-bonn-cube-farbe.svg'])
+
+
 if __name__ == '__main__':
     unittest.main()

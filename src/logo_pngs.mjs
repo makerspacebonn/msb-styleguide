@@ -46,7 +46,7 @@ for (const datei of dateien) {
   const name = basename(datei, '.svg');
   const svg = readFileSync(join(LOGOS, datei), 'utf8');
   const vb = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
-  const breite = name.startsWith('cube-') ? CUBE_BREITE : Math.round(vb[2]);
+  const breite = name.startsWith('makerspace-bonn-cube-') ? CUBE_BREITE : Math.round(vb[2]);
   const hoehe = Math.round(breite * vb[3] / vb[2]);
   const url = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');  // data:-Seiten dürfen kein file:// laden
   const html = `<!doctype html><style>html,body{margin:0;background:transparent}img{display:block;width:${breite}px;height:${hoehe}px}</style><img id="${name}" src="${url}">`;
