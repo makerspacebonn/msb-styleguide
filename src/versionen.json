@@ -1,5 +1,11 @@
 [
   {
+    "version": "2026-12.4",
+    "zeit": "2026-12-26T00:24:18Z",
+    "was": "Aus der Website übernommen: Polaroid, Event-Etiketten und Zeichen („Abgesagt“), Status-Leiste; Icons aus Font Awesome Free, Tabler ist auch erlaubt",
+    "fingerabdruck": "727578cc2741"
+  },
+  {
     "version": "2026-12.3",
     "zeit": "2026-12-25T19:37:03Z",
     "was": "Logos zum Herunterladen verlinkt: einzeln (SVG und PNG je Variante und Farbe) und alle als ZIP; Logo-Dateien heißen jetzt makerspace-bonn-…; vorhandene Vorlagen verlinkt: Vereinsdokumente, Instagram-Posts, Linkseite",
